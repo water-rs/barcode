@@ -7,12 +7,13 @@
 //! about — follows the payload through the canvas' own size signal.
 
 use nami::{Computed, SignalExt as _, signal::IntoComputed};
-use waterui_core::layout::{Affine2, Point, Rect, Size, UnitPoint};
+use waterui_core::layout::{Point, Rect, Size, UnitPoint};
 use waterui_core::{Environment, flatten_signal};
 use waterui_graphics::{
     canvas::{Canvas, Cx, Drawing, Interpolation, LinearGradient, Paint, Path},
     color::{Color, WorkingColor},
 };
+use waterui_layout::Affine2;
 
 use crate::BarcodeSource;
 use crate::geometry::{content_rect, module_path, natural_size};
