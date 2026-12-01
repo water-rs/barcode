@@ -6,7 +6,7 @@ resolver = "2"
 name = "waterui-barcode"
 version = "0.3.0"
 edition = "2024"
-rust-version = "1.99"
+rust-version = "1.100"
 authors = ["Lexo Liu <me@lexo.cool>"]
 license = "Apache-2.0 OR MIT"
 readme = "README.md"
@@ -41,7 +41,7 @@ multiple_crate_versions = "allow"
 
 [dependencies]
 nami = "0.13"
-waterui-accessibility = { version = "0.5.1", git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
+waterui-accessibility = { version = "0.5.1", git = "https://github.com/water-rs/waterui", branch = "main" }
 waterui-core = "0.5.1"
 waterui-graphics = { version = "0.5.1", default-features = false }
 waterui-layout = "0.5.1"
@@ -75,40 +75,40 @@ suiteki = { git = "https://github.com/water-rs/suiteki", branch = "main" }
 # Every `waterui-*` crate in the graph must resolve to this one commit — a
 # registry `waterui-core` beside the facade's own path dependencies gives two
 # `View` traits in one graph.
-waterui = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-accessibility = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-capture = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-color = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-interaction = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-resources = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-structural-transition = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-assets = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-assets-core = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-assets-macros = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-assets-planner = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-backend-core = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-controls = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-core = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-dylib = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-form = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-graphics = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-icon = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-inspector-protocol = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-internal = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-layout = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-locale = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-macros = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-map = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-media = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-navigation = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-preview-protocol = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-shape = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-testing = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-text = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-url = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-video = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-watcher-set = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-waterui-webview = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
+waterui = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-accessibility = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-capture = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-color = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-interaction = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-resources = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-structural-transition = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-assets = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-assets-core = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-assets-macros = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-assets-planner = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-backend-core = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-controls = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-core = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-dylib = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-form = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-graphics = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-icon = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-inspector-protocol = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-internal = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-layout = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-locale = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-macros = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-map = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-media = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-navigation = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-preview-protocol = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-shape = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-testing = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-text = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-url = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-video = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-watcher-set = { git = "https://github.com/water-rs/waterui", branch = "main" }
+waterui-webview = { git = "https://github.com/water-rs/waterui", branch = "main" }
 
 # Extracted component crates. The ones moving to nami 0.13 alongside this
 # crate (chart, map-gpu, math, video-gpu) ride their own
@@ -121,15 +121,15 @@ waterui-image = { git = "https://github.com/water-rs/image", branch = "main" }
 waterui-map-gpu = { git = "https://github.com/water-rs/map-gpu", branch = "main" }
 waterui-math = { git = "https://github.com/water-rs/math", branch = "main" }
 waterui-particle = { git = "https://github.com/water-rs/particle", branch = "main" }
-waterui-svg = { git = "https://github.com/water-rs/svg", branch = "sync/layout-transforms" }
+waterui-svg = { git = "https://github.com/water-rs/svg", branch = "main" }
 waterui-video-gpu = { git = "https://github.com/water-rs/video-gpu", branch = "main" }
 
 # The mounted test graph's backend pair: `hydrolysis` lives in-tree at
 # `backends/hydrolysis`, so it resolves from the same framework commit as
 # every `waterui-*` crate; its Material 3 theme is still external and follows
 # its `dev`, the source the framework's own patch table names.
-hydrolysis = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
-hydrolysis-style = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
+hydrolysis = { git = "https://github.com/water-rs/waterui", branch = "main" }
+hydrolysis-style = { git = "https://github.com/water-rs/waterui", branch = "main" }
 hydrolysis-m3 = { git = "https://github.com/water-rs/hydrolysis-m3", branch = "main" }
 
 # `cherenkov` is unpublished; like the framework's own table, this entry
@@ -140,7 +140,7 @@ hydrolysis-m3 = { git = "https://github.com/water-rs/hydrolysis-m3", branch = "m
 # `filtrate` family enter solely through in-repo path dependencies of the
 # waterui source; nothing names the archived stand-alone cherenkov
 # repository.
-cherenkov = { git = "https://github.com/water-rs/waterui", branch = "core/move-layout-transforms" }
+cherenkov = { git = "https://github.com/water-rs/waterui", branch = "main" }
 
 # Every waterkit crate the codec graph shares types across rides the same
 # commit — a registry `waterkit-core` beside the patched `waterkit-codec` gives
