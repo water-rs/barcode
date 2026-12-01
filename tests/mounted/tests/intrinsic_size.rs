@@ -7,7 +7,7 @@
 
 use hydrolysis_m3::Material3;
 use waterui::ViewExt as _;
-use waterui::layout::scroll::ScrollView;
+use waterui::layout::scroll;
 use waterui_barcode::{Barcode, BarcodeSymbology};
 use waterui_testing::{OffscreenApp, Role, ui};
 
@@ -35,9 +35,7 @@ fn a_qr_code_stays_square_on_an_unconstrained_axis() {
     let mut app = ui()
         .theme(Material3::defaults())
         .viewport(300, 200)
-        .mount_offscreen(|| {
-            ScrollView::vertical(Barcode::new(BarcodeSymbology::Qr, "https://waterui.dev"))
-        });
+        .mount_offscreen(|| scroll(Barcode::new(BarcodeSymbology::Qr, "https://waterui.dev")));
     assert_close(bounds(&mut app, QR_LABEL), (300.0, 300.0));
 }
 
