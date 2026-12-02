@@ -2,7 +2,7 @@ use crate::draw::{Ink, ResolvedFill, filled_canvas, inked_canvas, resolve_color}
 use crate::qr::reactive_encoding;
 use crate::{BarcodeError, BarcodeSource, BarcodeSymbology};
 use core::fmt;
-use nami::{Computed, SignalExt as _, signal::IntoComputed};
+use nami::{Computed, SignalExt as _, signal::IntoSignal};
 use waterui_accessibility::{AccessibilityLabel, AccessibilityRole};
 use waterui_core::{AnyView, Environment, Str, View, layout::UnitPoint, metadata::Metadata};
 use waterui_graphics::color::Color;
@@ -33,15 +33,15 @@ pub enum BarcodeFill {
 impl BarcodeFill {
     /// Creates a reactive solid module fill.
     #[must_use]
-    pub fn solid(color: impl IntoComputed<Color>) -> Self {
+    pub fn solid(color: impl IntoSignal<Color>) -> Self {
         Self::Solid(color.into_computed())
     }
 
     /// Creates a reactive linear-gradient module fill.
     #[must_use]
     pub fn linear_gradient(
-        start_color: impl IntoComputed<Color>,
-        end_color: impl IntoComputed<Color>,
+        start_color: impl IntoSignal<Color>,
+        end_color: impl IntoSignal<Color>,
         start_point: impl Into<UnitPoint>,
         end_point: impl Into<UnitPoint>,
     ) -> Self {
@@ -139,7 +139,7 @@ impl Barcode {
     /// Pre-validate runtime user input with [`BarcodeSource::new`].
     ///
     /// [`BarcodeSource::new`]: crate::BarcodeSource::new
-    pub fn new(symbology: BarcodeSymbology, content: impl IntoComputed<Str>) -> Self {
+    pub fn new(symbology: BarcodeSymbology, content: impl IntoSignal<Str>) -> Self {
         let content = content.into_computed();
         let encoded = reactive_encoding(symbology, &content);
         Self {
@@ -155,7 +155,7 @@ impl Barcode {
     #[cfg(test)]
     pub(crate) fn new_with_error_reporter(
         symbology: BarcodeSymbology,
-        content: impl IntoComputed<Str>,
+        content: impl IntoSignal<Str>,
         on_error: impl Fn(BarcodeSymbology, &BarcodeError) + 'static,
     ) -> Self {
         let content = content.into_computed();
@@ -183,7 +183,7 @@ impl Barcode {
 
     /// Sets a solid dark module color.
     #[must_use]
-    pub fn dark_color(mut self, color: impl IntoComputed<Color>) -> Self {
+    pub fn dark_color(mut self, color: impl IntoSignal<Color>) -> Self {
         self.fill = BarcodeFill::solid(color);
         self
     }
@@ -196,8 +196,8 @@ impl Barcode {
     #[must_use]
     pub fn linear_gradient(
         mut self,
-        start_color: impl IntoComputed<Color>,
-        end_color: impl IntoComputed<Color>,
+        start_color: impl IntoSignal<Color>,
+        end_color: impl IntoSignal<Color>,
         start_point: impl Into<UnitPoint>,
         end_point: impl Into<UnitPoint>,
     ) -> Self {
@@ -207,7 +207,7 @@ impl Barcode {
 
     /// Sets the light module/background color.
     #[must_use]
-    pub fn light_color(mut self, color: impl IntoComputed<Color>) -> Self {
+    pub fn light_color(mut self, color: impl IntoSignal<Color>) -> Self {
         self.light_color = color.into_computed();
         self
     }
@@ -240,7 +240,7 @@ impl<I: Ink> BarcodeSceneFill<I> {
 
     /// Sets light module/background color for the masked barcode output.
     #[must_use]
-    pub fn light_color(mut self, color: impl IntoComputed<Color>) -> Self {
+    pub fn light_color(mut self, color: impl IntoSignal<Color>) -> Self {
         self.light_color = color.into_computed();
         self
     }
@@ -276,7 +276,7 @@ impl<I: Ink> View for BarcodeSceneFill<I> {
 ///
 /// See [`Barcode::new`] for content and error-reporting semantics.
 #[must_use]
-pub fn barcode(symbology: BarcodeSymbology, content: impl IntoComputed<Str>) -> Barcode {
+pub fn barcode(symbology: BarcodeSymbology, content: impl IntoSignal<Str>) -> Barcode {
     Barcode::new(symbology, content)
 }
 
@@ -294,7 +294,7 @@ mod tests {
         recovery: &str,
         is_expected_error: impl Fn(&BarcodeError) -> bool,
     ) {
-        let content = Binding::new(Str::from(initial.to_owned()));
+        let content = Binding::container(Str::from(initial.to_owned()));
         let violations = Rc::new(Cell::new(0usize));
         let counter = violations.clone();
         let view = Barcode::new_with_error_reporter(symbology, content.clone(), move |_, _| {
@@ -371,7 +371,7 @@ mod tests {
             (BarcodeSymbology::Code128, "€", "ORDER-1"),
             (BarcodeSymbology::Qr, &"x".repeat(4000), "OK"),
         ] {
-            let content = Binding::new(Str::from(invalid.to_owned()));
+            let content = Binding::container(Str::from(invalid.to_owned()));
             let view = Barcode::new_with_error_reporter(symbology, content.clone(), |_, _| {});
             let error = view.error();
             let source = view.source;
@@ -387,7 +387,7 @@ mod tests {
 
     #[test]
     fn scene_fill_preserves_error_signal() {
-        let content = Binding::new(Str::from_static("ORDER-42"));
+        let content = Binding::container(Str::from_static("ORDER-42"));
         let view =
             Barcode::new_with_error_reporter(BarcodeSymbology::Code128, content.clone(), |_, _| {})
                 .fill_scene(|_: &mut waterui_graphics::canvas::Cx| {});
@@ -404,7 +404,7 @@ mod tests {
         should_panic(expected = "barcode content cannot be encoded")
     )]
     fn code128_unencodable_signal_reports_contract_violation() {
-        let order = Binding::new(Str::from_static("ORDER-42"));
+        let order = Binding::container(Str::from_static("ORDER-42"));
         let view = barcode(BarcodeSymbology::Code128, order.clone());
         let error = view.error();
         assert_eq!(error.snapshot(), None);
@@ -419,7 +419,7 @@ mod tests {
         should_panic(expected = "barcode content cannot be encoded")
     )]
     fn qr_unencodable_signal_reports_contract_violation() {
-        let content = Binding::new(Str::from_static("https://waterui.dev"));
+        let content = Binding::container(Str::from_static("https://waterui.dev"));
         let view = barcode(BarcodeSymbology::Qr, content.clone());
         let error = view.error();
         assert_eq!(error.snapshot(), None);
