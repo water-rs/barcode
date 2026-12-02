@@ -2,7 +2,7 @@
 
 use barcoders::sym::code128::Code128;
 use core::fmt;
-use nami::{SignalExt as _, signal::IntoComputed};
+use nami::{SignalExt as _, signal::IntoSignal};
 use waterui_core::{Computed, Str};
 
 /// An error produced when barcode content cannot be encoded.

@@ -6,7 +6,7 @@
 //! command in place, and only the intrinsic size — which layout must hear
 //! about — follows the payload through the canvas' own size signal.
 
-use nami::{Computed, SignalExt as _, signal::IntoComputed};
+use nami::{Computed, SignalExt as _, signal::IntoSignal};
 use waterui_core::Environment;
 use waterui_core::layout::{Point, Rect, Size, UnitPoint};
 use waterui_graphics::{
@@ -123,7 +123,7 @@ const fn anchor(point: UnitPoint, area: Rect) -> Point {
 }
 
 /// Resolves `color` against `env`, keeping the result reactive.
-pub fn resolve_color(color: impl IntoComputed<Color>, env: &Environment) -> Computed<WorkingColor> {
+pub fn resolve_color(color: impl IntoSignal<Color>, env: &Environment) -> Computed<WorkingColor> {
     let env = env.clone();
     flatten_signal(color.into_computed().map(move |color| color.resolve(&env)))
 }

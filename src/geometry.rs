@@ -101,7 +101,7 @@ mod tests {
     use super::{content_rect, dark_module_path, natural_size, units};
     use crate::qr::reactive_source;
     use crate::{BarcodeSource, BarcodeSymbology};
-    use nami::signal::IntoComputed as _;
+    use nami::signal::IntoSignal as _;
     use waterui_core::layout::{Point, Rect, Size};
     use waterui_core::{Binding, Signal as _, Str};
 

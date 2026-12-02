@@ -1,7 +1,7 @@
 use crate::draw::{Ink, ResolvedFill, filled_canvas, inked_canvas, resolve_color};
 use crate::{BarcodeSymbology, reactive_source};
 use core::fmt;
-use nami::{Computed, SignalExt as _, signal::IntoComputed};
+use nami::{Computed, SignalExt as _, signal::IntoSignal};
 use waterui_accessibility::{AccessibilityLabel, AccessibilityRole};
 use waterui_core::{AnyView, Environment, Str, View, layout::UnitPoint, metadata::Metadata};
 use waterui_graphics::color::Color;
@@ -32,15 +32,15 @@ pub enum BarcodeFill {
 impl BarcodeFill {
     /// Creates a reactive solid module fill.
     #[must_use]
-    pub fn solid(color: impl IntoComputed<Color>) -> Self {
+    pub fn solid(color: impl IntoSignal<Color>) -> Self {
         Self::Solid(color.into_computed())
     }
 
     /// Creates a reactive linear-gradient module fill.
     #[must_use]
     pub fn linear_gradient(
-        start_color: impl IntoComputed<Color>,
-        end_color: impl IntoComputed<Color>,
+        start_color: impl IntoSignal<Color>,
+        end_color: impl IntoSignal<Color>,
         start_point: impl Into<UnitPoint>,
         end_point: impl Into<UnitPoint>,
     ) -> Self {
@@ -135,7 +135,7 @@ impl Barcode {
     /// [`BarcodeSource::new`].
     ///
     /// [`BarcodeSource::new`]: crate::BarcodeSource::new
-    pub fn new(symbology: BarcodeSymbology, content: impl IntoComputed<Str>) -> Self {
+    pub fn new(symbology: BarcodeSymbology, content: impl IntoSignal<Str>) -> Self {
         Self {
             symbology,
             content: content.into_computed(),
@@ -146,7 +146,7 @@ impl Barcode {
 
     /// Sets a solid dark module color.
     #[must_use]
-    pub fn dark_color(mut self, color: impl IntoComputed<Color>) -> Self {
+    pub fn dark_color(mut self, color: impl IntoSignal<Color>) -> Self {
         self.fill = BarcodeFill::solid(color);
         self
     }
@@ -159,8 +159,8 @@ impl Barcode {
     #[must_use]
     pub fn linear_gradient(
         mut self,
-        start_color: impl IntoComputed<Color>,
-        end_color: impl IntoComputed<Color>,
+        start_color: impl IntoSignal<Color>,
+        end_color: impl IntoSignal<Color>,
         start_point: impl Into<UnitPoint>,
         end_point: impl Into<UnitPoint>,
     ) -> Self {
@@ -170,7 +170,7 @@ impl Barcode {
 
     /// Sets the light module/background color.
     #[must_use]
-    pub fn light_color(mut self, color: impl IntoComputed<Color>) -> Self {
+    pub fn light_color(mut self, color: impl IntoSignal<Color>) -> Self {
         self.light_color = color.into_computed();
         self
     }
@@ -194,7 +194,7 @@ impl Barcode {
 impl<I: Ink> BarcodeSceneFill<I> {
     /// Sets light module/background color for the masked barcode output.
     #[must_use]
-    pub fn light_color(mut self, color: impl IntoComputed<Color>) -> Self {
+    pub fn light_color(mut self, color: impl IntoSignal<Color>) -> Self {
         self.light_color = color.into_computed();
         self
     }
@@ -230,6 +230,6 @@ impl<I: Ink> View for BarcodeSceneFill<I> {
 ///
 /// See [`Barcode::new`] for content semantics and panic conditions.
 #[must_use]
-pub fn barcode(symbology: BarcodeSymbology, content: impl IntoComputed<Str>) -> Barcode {
+pub fn barcode(symbology: BarcodeSymbology, content: impl IntoSignal<Str>) -> Barcode {
     Barcode::new(symbology, content)
 }
