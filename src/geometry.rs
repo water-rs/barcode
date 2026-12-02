@@ -124,7 +124,7 @@ mod tests {
     /// re-encoded when layout asks.
     #[test]
     fn a_reencoded_symbol_wins_over_the_one_on_screen() {
-        let content = Binding::new(Str::from_static("A"));
+        let content = Binding::container(Str::from_static("A"));
         let source =
             reactive_encoding(BarcodeSymbology::Code128, &content.clone().into_computed()).source;
         let (narrow, _) = source

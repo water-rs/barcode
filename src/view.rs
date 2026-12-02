@@ -294,7 +294,7 @@ mod tests {
         recovery: &str,
         is_expected_error: impl Fn(&BarcodeError) -> bool,
     ) {
-        let content = Binding::new(Str::from(initial.to_owned()));
+        let content = Binding::container(Str::from(initial.to_owned()));
         let violations = Rc::new(Cell::new(0usize));
         let counter = violations.clone();
         let view = Barcode::new_with_error_reporter(symbology, content.clone(), move |_, _| {
@@ -371,7 +371,7 @@ mod tests {
             (BarcodeSymbology::Code128, "€", "ORDER-1"),
             (BarcodeSymbology::Qr, &"x".repeat(4000), "OK"),
         ] {
-            let content = Binding::new(Str::from(invalid.to_owned()));
+            let content = Binding::container(Str::from(invalid.to_owned()));
             let view = Barcode::new_with_error_reporter(symbology, content.clone(), |_, _| {});
             let error = view.error();
             let source = view.source;
@@ -387,7 +387,7 @@ mod tests {
 
     #[test]
     fn scene_fill_preserves_error_signal() {
-        let content = Binding::new(Str::from_static("ORDER-42"));
+        let content = Binding::container(Str::from_static("ORDER-42"));
         let view =
             Barcode::new_with_error_reporter(BarcodeSymbology::Code128, content.clone(), |_, _| {})
                 .fill_scene(|_: &mut waterui_graphics::canvas::Cx| {});
@@ -404,7 +404,7 @@ mod tests {
         should_panic(expected = "barcode content cannot be encoded")
     )]
     fn code128_unencodable_signal_reports_contract_violation() {
-        let order = Binding::new(Str::from_static("ORDER-42"));
+        let order = Binding::container(Str::from_static("ORDER-42"));
         let view = barcode(BarcodeSymbology::Code128, order.clone());
         let error = view.error();
         assert_eq!(error.snapshot(), None);
@@ -419,7 +419,7 @@ mod tests {
         should_panic(expected = "barcode content cannot be encoded")
     )]
     fn qr_unencodable_signal_reports_contract_violation() {
-        let content = Binding::new(Str::from_static("https://waterui.dev"));
+        let content = Binding::container(Str::from_static("https://waterui.dev"));
         let view = barcode(BarcodeSymbology::Qr, content.clone());
         let error = view.error();
         assert_eq!(error.snapshot(), None);
