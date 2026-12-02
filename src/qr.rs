@@ -2,8 +2,8 @@
 
 use barcoders::sym::code128::Code128;
 use core::fmt;
-use nami::{SignalExt as _, signal::IntoSignal};
-use waterui_core::{Computed, Str};
+use nami::SignalExt as _;
+use waterui_core::{Computed, Str, contract_violation};
 
 /// An error produced when barcode content cannot be encoded.
 #[derive(Debug, thiserror::Error)]
@@ -17,6 +17,41 @@ pub enum BarcodeError {
     #[error("Code128 content cannot be encoded: {0}")]
     Code128(barcoders::error::Error),
 }
+
+impl Clone for BarcodeError {
+    fn clone(&self) -> Self {
+        match self {
+            Self::Qr(error) => Self::Qr(match error {
+                fast_qr::qr::QRCodeError::EncodedData => fast_qr::qr::QRCodeError::EncodedData,
+                fast_qr::qr::QRCodeError::SpecifiedVersion => {
+                    fast_qr::qr::QRCodeError::SpecifiedVersion
+                }
+            }),
+            Self::Code128(error) => Self::Code128(*error),
+        }
+    }
+}
+
+impl PartialEq for BarcodeError {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Qr(lhs), Self::Qr(rhs)) => matches!(
+                (lhs, rhs),
+                (
+                    fast_qr::qr::QRCodeError::EncodedData,
+                    fast_qr::qr::QRCodeError::EncodedData
+                ) | (
+                    fast_qr::qr::QRCodeError::SpecifiedVersion,
+                    fast_qr::qr::QRCodeError::SpecifiedVersion
+                )
+            ),
+            (Self::Code128(lhs), Self::Code128(rhs)) => lhs == rhs,
+            _ => false,
+        }
+    }
+}
+
+impl Eq for BarcodeError {}
 
 /// Supported barcode symbologies.
 ///
@@ -36,7 +71,7 @@ pub enum BarcodeSymbology {
 ///
 /// Encodes module data once during construction; placement and rasterization
 /// happen when the barcode is drawn on a canvas.
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct BarcodeSource {
     symbology: BarcodeSymbology,
     matrix: BarcodeMatrix,
@@ -45,7 +80,7 @@ pub struct BarcodeSource {
 }
 
 /// Barcode module data, one bit per module.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BarcodeMatrix {
     /// Matrix width in modules.
     pub width: u32,
@@ -110,18 +145,6 @@ impl BarcodeSource {
             symbology,
             matrix,
             size: 256,
-        })
-    }
-
-    /// Encodes `content` for `symbology`, crashing at the call site on
-    /// unencodable content.
-    ///
-    /// This is the fast-fail entry point for signal-driven content, where no
-    /// `Result` can flow back to the caller; pre-validate runtime user input
-    /// through [`BarcodeSource::new`] instead.
-    pub(crate) fn encode_or_panic(symbology: BarcodeSymbology, content: &str) -> Self {
-        Self::encode(symbology, content).unwrap_or_else(|error| {
-            panic!("barcode content {content:?} cannot be encoded: {error}")
         })
     }
 
@@ -272,25 +295,57 @@ impl BarcodeSource {
 
 nami::impl_constant!(BarcodeSource);
 
-/// Encodes a barcode whose payload follows a signal.
-///
-/// The signal's current value is encoded eagerly and every later value is
-/// re-encoded through the signal graph, so a `Binding<Str>` update yields a
-/// new matrix — a live operand of any canvas drawing it — for the next
-/// frame, without rebuilding the view or re-running the canvas' closure.
-///
-/// # Panics
-///
-/// Panics when the signal's current or any later value cannot be encoded for
-/// `symbology`; pre-validate runtime user input through [`BarcodeSource::new`].
+#[derive(Clone, PartialEq, Eq)]
+struct EncodedBarcode {
+    source: Option<BarcodeSource>,
+    error: Option<BarcodeError>,
+}
+
+/// Live source and error signals derived from a reactive barcode payload.
+pub struct ReactiveBarcode {
+    pub source: Computed<Option<BarcodeSource>>,
+    pub error: Computed<Option<BarcodeError>>,
+}
+
+fn report_contract_violation(symbology: BarcodeSymbology, error: &BarcodeError) {
+    contract_violation!("barcode content cannot be encoded for {symbology:?}: {error}");
+}
+
+/// Encodes a barcode whose payload follows `content`, keeping the last valid
+/// matrix whenever a subsequent value cannot be encoded.
 #[must_use]
-pub fn reactive_source(
+pub fn reactive_encoding(symbology: BarcodeSymbology, content: &Computed<Str>) -> ReactiveBarcode {
+    reactive_encoding_with(symbology, content, report_contract_violation)
+}
+
+pub fn reactive_encoding_with(
     symbology: BarcodeSymbology,
     content: &Computed<Str>,
-) -> Computed<BarcodeSource> {
-    content
-        .map(move |content| BarcodeSource::encode_or_panic(symbology, content.as_ref()))
-        .into_computed()
+    on_error: impl Fn(BarcodeSymbology, &BarcodeError) + 'static,
+) -> ReactiveBarcode {
+    let state =
+        content.scan(
+            None::<BarcodeSource>,
+            move |last_valid, value| match BarcodeSource::encode(symbology, value.as_ref()) {
+                Ok(source) => {
+                    *last_valid = Some(source.clone());
+                    EncodedBarcode {
+                        source: Some(source),
+                        error: None,
+                    }
+                }
+                Err(error) => {
+                    on_error(symbology, &error);
+                    EncodedBarcode {
+                        source: last_valid.clone(),
+                        error: Some(error),
+                    }
+                }
+            },
+        );
+    let source = state.map(|encoded| encoded.source).distinct().computed();
+    let error = state.map(|encoded| encoded.error).distinct().computed();
+    ReactiveBarcode { source, error }
 }
 
 /// Rasterizing a barcode into a standalone image.
