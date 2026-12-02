@@ -41,7 +41,5 @@ mod qr;
 mod view;
 
 pub use draw::Ink;
-#[doc(hidden)]
-pub use qr::reactive_source;
 pub use qr::{BarcodeError, BarcodeMatrix, BarcodeSource, BarcodeSymbology};
 pub use view::{Barcode, BarcodeFill, BarcodeSceneFill, barcode};

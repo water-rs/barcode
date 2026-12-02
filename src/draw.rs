@@ -83,7 +83,11 @@ impl ResolvedFill {
     /// Gradient endpoints are unit coordinates of the barcode square, so they
     /// are mapped onto the area the symbol occupies rather than onto the whole
     /// box.
-    fn paint(&self, source: &Computed<BarcodeSource>, size: &Computed<Size>) -> Computed<Paint> {
+    fn paint(
+        &self,
+        source: &Computed<Option<BarcodeSource>>,
+        size: &Computed<Size>,
+    ) -> Computed<Paint> {
         match self {
             Self::Solid(color) => color.clone().map(Paint::from).computed(),
             Self::LinearGradient {
@@ -95,7 +99,12 @@ impl ResolvedFill {
                 let (start_point, end_point) = (*start_point, *end_point);
                 let area = source
                     .zip(size)
-                    .map(|(source, size)| content_rect(&source, size))
+                    .map(|(source, size)| {
+                        source.as_ref().map_or_else(
+                            || Rect::from_size(size),
+                            |source| content_rect(source, size),
+                        )
+                    })
                     .computed();
                 start
                     .zip(end)
@@ -132,19 +141,37 @@ pub fn resolve_color(color: impl IntoComputed<Color>, env: &Environment) -> Comp
 /// `modules`.
 ///
 /// `modules` receives the canvas, its box as a signal and the dark-module path
-/// laid out in that box. The canvas measures as the symbol's output size.
+/// laid out in that box. The canvas measures as the symbol's output size, or
+/// draws nothing when no valid matrix has been encoded yet.
 pub fn barcode_canvas(
-    source: Computed<BarcodeSource>,
+    source: Computed<Option<BarcodeSource>>,
     light: Computed<WorkingColor>,
     modules: impl FnOnce(&mut Cx, &Computed<Size>, Computed<Path>) + 'static,
 ) -> Canvas {
-    let natural = source.map(|source| Some(natural_size(&source))).computed();
+    let natural = source
+        .map(|source| source.as_ref().map(natural_size))
+        .computed();
     Canvas::new(move |cx| {
         let size = cx.size();
-        cx.fill(size.map(Rect::from_size), light);
+        let background = source
+            .zip(&size)
+            .map(|(source, size)| {
+                if source.is_some() {
+                    Rect::from_size(size)
+                } else {
+                    Rect::from_size(Size::zero())
+                }
+            })
+            .computed();
+        cx.fill(background, light);
         let path = source
             .zip(&size)
-            .map(|(source, size)| module_path(&source, size))
+            .map(|(source, size)| {
+                source.as_ref().map_or_else(
+                    || Path::builder().build(),
+                    |source| module_path(source, size),
+                )
+            })
             .computed();
         modules(cx, &size, path);
     })
@@ -165,7 +192,7 @@ pub fn barcode_drawing(source: &BarcodeSource) -> Drawing {
 
 /// A canvas painting the dark modules with `fill`.
 pub fn filled_canvas(
-    source: Computed<BarcodeSource>,
+    source: Computed<Option<BarcodeSource>>,
     light: Computed<WorkingColor>,
     fill: ResolvedFill,
 ) -> Canvas {
@@ -177,7 +204,7 @@ pub fn filled_canvas(
 
 /// A canvas drawing `ink` clipped to the dark modules.
 pub fn inked_canvas(
-    source: Computed<BarcodeSource>,
+    source: Computed<Option<BarcodeSource>>,
     light: Computed<WorkingColor>,
     ink: impl Ink,
 ) -> Canvas {

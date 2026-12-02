@@ -99,7 +99,7 @@ fn push_rect(path: PathBuilder, left: f32, top: f32, right: f32, bottom: f32) ->
 #[cfg(test)]
 mod tests {
     use super::{content_rect, dark_module_path, natural_size, units};
-    use crate::qr::reactive_source;
+    use crate::qr::reactive_encoding;
     use crate::{BarcodeSource, BarcodeSymbology};
     use nami::signal::IntoComputed as _;
     use waterui_core::layout::{Point, Rect, Size};
@@ -125,17 +125,19 @@ mod tests {
     #[test]
     fn a_reencoded_symbol_wins_over_the_one_on_screen() {
         let content = Binding::new(Str::from_static("A"));
-        let source = reactive_source(BarcodeSymbology::Code128, &content.clone().into_computed());
-        let (narrow, _) = source.snapshot().output_size();
+        let source =
+            reactive_encoding(BarcodeSymbology::Code128, &content.clone().into_computed()).source;
+        let (narrow, _) = source
+            .snapshot()
+            .expect("initial payload must encode")
+            .output_size();
 
         content.set(Str::from_static("A MUCH LONGER PAYLOAD"));
-        let (wide, _) = source.snapshot().output_size();
+        let current = source.snapshot().expect("updated payload must encode");
+        let (wide, _) = current.output_size();
 
         assert!(wide > narrow, "the fixture must change the bar count");
-        assert_eq!(
-            natural_size(&source.snapshot()),
-            Size::new(units(wide), 256.0)
-        );
+        assert_eq!(natural_size(&current), Size::new(units(wide), 256.0));
     }
 
     #[test]
