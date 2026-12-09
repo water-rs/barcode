@@ -1,8 +1,6 @@
 //! `BarcodeSource::generate`: standalone images decode back to their payload.
 #![cfg(feature = "gpu")]
 
-use std::path::PathBuf;
-
 use rxing::{
     BarcodeFormat, BinaryBitmap, DecodeHints, Luma8LuminanceSource, MultiFormatReader, Reader,
     common::HybridBinarizer,
@@ -40,30 +38,13 @@ fn decode(image: &OffscreenImage, format: BarcodeFormat) -> String {
         .to_owned()
 }
 
-fn out_dir() -> PathBuf {
-    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("generate");
-    std::fs::create_dir_all(&dir).expect("output directory must be creatable");
-    dir
-}
-
-fn check(source: &BarcodeSource, format: BarcodeFormat, payload: &str, file: &str) {
+fn check(source: &BarcodeSource, format: BarcodeFormat, payload: &str) {
     let renderer =
         OffscreenRenderer::<Gpu>::new().expect("this test requires a working GPU renderer");
     let image = source.generate(&renderer);
     let (width, height) = source.output_size();
     assert_eq!((image.width(), image.height()), (width, height));
     assert_eq!(image.rgba8().len(), width as usize * height as usize * 4);
-    image
-        .save_png(out_dir().join(file))
-        .expect("png must be writable");
-    if let Some(artifacts_root) = std::env::var_os("WATERUI_TEST_ARTIFACTS_DIR") {
-        let case = file.strip_suffix(".png").unwrap_or(file);
-        let case_dir = PathBuf::from(artifacts_root).join("generate").join(case);
-        std::fs::create_dir_all(&case_dir).expect("artifact directory must be creatable");
-        image
-            .save_png(case_dir.join("00_rendered.png"))
-            .expect("artifact png must be writable");
-    }
     assert_eq!(decode(&image, format), payload);
 }
 
@@ -73,7 +54,7 @@ fn qr_generates_a_decodable_image() {
     let mut source =
         BarcodeSource::new(BarcodeSymbology::Qr, payload).expect("static test payload must encode");
     source.set_size(768);
-    check(&source, BarcodeFormat::QR_CODE, payload, "generate_qr.png");
+    check(&source, BarcodeFormat::QR_CODE, payload);
 }
 
 #[test]
@@ -86,10 +67,5 @@ fn code128_generates_a_decodable_image() {
     source.set_size(1);
     let (bars, _) = source.output_size();
     source.set_size(bars * 4);
-    check(
-        &source,
-        BarcodeFormat::CODE_128,
-        payload,
-        "generate_code128.png",
-    );
+    check(&source, BarcodeFormat::CODE_128, payload);
 }

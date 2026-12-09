@@ -1,6 +1,7 @@
 name: CI
 
 permissions:
+  actions: read
   contents: read
 
 on:
@@ -171,10 +172,10 @@ jobs:
     needs: bump
     uses: water-rs/.github/.github/workflows/visual-gallery.yml@main
     with:
+      backend: hydrolysis
+      platform: linux
+      path: examples/barcode
       artifact-name: waterui-barcode-gallery
-      packages: -p waterui-barcode -p waterui-barcode-mounted-tests
-      gpu-features: --all-features
-      nextest-args: --test generate --test render
 
   result:
     # The single check the `main` ruleset requires: it passes when every

@@ -13,13 +13,13 @@ barcode into a view does not.
 
 ## Example
 
-`examples/barcode` is a WaterUI playground that renders the symbologies this
+`examples/barcode` is a WaterUI example that renders the symbologies this
 crate supports. It is a member of this workspace, so it builds against the
 component source in this repository:
 
 ```bash
 cd examples/barcode
-water run --platform macos
+water preview --all
 ```
 
 ## License
