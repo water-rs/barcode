@@ -1,8 +1,5 @@
 //! Rendered barcodes: every fill the component draws, rasterized through the
 //! offscreen Hydrolysis renderer and decoded back to the payload it encodes.
-//! The PNGs are written for review by eye.
-
-use std::path::PathBuf;
 
 use hydrolysis_m3::Material3;
 use rxing::{
@@ -15,7 +12,7 @@ use waterui::graphics::canvas::{Drawing, Interpolation, LinearGradient};
 use waterui::graphics::color::{Srgb, WorkingColor};
 use waterui_barcode::{Barcode, BarcodeSymbology};
 use waterui_core::layout::{Point, Rect, Size, UnitPoint};
-use waterui_testing::{Snapshot, TestArtifacts, ui};
+use waterui_testing::{Snapshot, ui};
 
 const QR_CONTENT: &str = "https://waterui.dev";
 const STYLED_CONTENT: &str = "https://waterui.dev/styled";
@@ -78,17 +75,10 @@ fn decode(snapshot: &Snapshot, format: BarcodeFormat) -> String {
         .to_owned()
 }
 
-fn save(snapshot: &Snapshot, case: &str, variable: &str, default: &str) {
-    let path = std::env::var(variable).map_or_else(|_| PathBuf::from(default), PathBuf::from);
-    snapshot.save_png(&path).expect("the png is writable");
-    TestArtifacts::new("mounted_render").save_snapshot(case, "00_rendered", snapshot);
-}
-
 #[test]
 fn qr_renders_and_decodes() {
     let snapshot = render(768, 768, || Barcode::new(BarcodeSymbology::Qr, QR_CONTENT));
     assert_eq!(decode(&snapshot, BarcodeFormat::QR_CODE), QR_CONTENT);
-    save(&snapshot, "qr", "WATERUI_QR_OUT", "target/generated_qr.png");
 }
 
 #[test]
@@ -97,12 +87,6 @@ fn code128_renders_and_decodes() {
         Barcode::new(BarcodeSymbology::Code128, CODE128_CONTENT)
     });
     assert_eq!(decode(&snapshot, BarcodeFormat::CODE_128), CODE128_CONTENT);
-    save(
-        &snapshot,
-        "code128",
-        "WATERUI_CODE128_OUT",
-        "target/generated_code128.png",
-    );
 }
 
 #[test]
@@ -116,12 +100,6 @@ fn gradient_filled_qr_still_decodes() {
         )
     });
     assert_eq!(decode(&snapshot, BarcodeFormat::QR_CODE), STYLED_CONTENT);
-    save(
-        &snapshot,
-        "qr_gradient",
-        "WATERUI_QR_GRADIENT_OUT",
-        "target/generated_qr_gradient.png",
-    );
 }
 
 /// A canvas closure as ink: the diagonal gradient is clipped to the dark
@@ -146,12 +124,6 @@ fn closure_ink_qr_still_decodes() {
             .size(768.0, 768.0)
     });
     assert_eq!(decode(&snapshot, BarcodeFormat::QR_CODE), STYLED_CONTENT);
-    save(
-        &snapshot,
-        "qr_masked",
-        "WATERUI_QR_MASKED_OUT",
-        "target/generated_qr_masked.png",
-    );
 }
 
 /// A recorded drawing as ink, scaled over the whole box.
@@ -172,10 +144,4 @@ fn drawing_ink_qr_still_decodes() {
             .size(768.0, 768.0)
     });
     assert_eq!(decode(&snapshot, BarcodeFormat::QR_CODE), STYLED_CONTENT);
-    save(
-        &snapshot,
-        "qr_drawing",
-        "WATERUI_QR_DRAWING_OUT",
-        "target/generated_qr_drawing.png",
-    );
 }
