@@ -5,5 +5,5 @@ edition = "2024"
 publish = false
 
 [dependencies]
-waterui = ">=0.5.2, <0.7"
+waterui = { git = "https://github.com/water-rs/waterui", branch = "main" }
 waterui-barcode = { path = "../.." }
