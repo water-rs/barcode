@@ -4,7 +4,7 @@ resolver = "2"
 
 [package]
 name = "waterui-barcode"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.100"
 authors = ["Lexo Liu <me@lexo.cool>"]
@@ -41,11 +41,11 @@ multiple_crate_versions = "allow"
 
 [dependencies]
 nami = "0.14"
-waterui-accessibility = { version = ">=0.5.1, <0.7", git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-core = ">=0.5.1, <0.7"
-waterui-signal = { version = ">=0.5.1, <0.7", git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-graphics = { version = ">=0.5.1, <0.7", default-features = false }
-waterui-layout = ">=0.5.1, <0.7"
+waterui-accessibility = "0.6.0"
+waterui-core = "0.6.0"
+waterui-signal = "0.6.0"
+waterui-graphics = { version = "0.6.0", default-features = false }
+waterui-layout = "0.6.0"
 fast_qr = "0.13"
 barcoders = { version = "2.0.0", default-features = false }
 thiserror = "2.0.19"
@@ -53,92 +53,63 @@ thiserror = "2.0.19"
 [dev-dependencies]
 # The generate test decodes the rasterized symbol back to its payload.
 rxing = { version = "0.9.2", default-features = false, features = ["decoders", "encoding_rs", "oned", "qrcode"] }
-waterui-graphics = { version = ">=0.5.1, <0.7", features = ["image-decode"] }
+waterui-graphics = { version = "0.6.0", features = ["image-decode"] }
 
-# Third-party forks and unreleased water-rs crates the framework itself
-# patches; a registry dependency does not carry its own patch table, so they
-# are repeated here so this graph resolves the same sources as
-# water-rs/waterui's `main`, with the exact commit recorded in `Cargo.lock`.
-# It carries the Canvas API (`waterui_graphics::canvas`,
-# water-rs/waterui#4054), which the crate draws through.
 [patch.crates-io]
 # The crate under test stands in for the published `waterui-barcode` the
 # facade and testing harness ask for.
 waterui-barcode = { path = "." }
 
-# suiteki 0.1.1 on crates.io implements nami-core 0.3's `Signal`; suiteki's
-# `main` implements 0.6's (water-rs/suiteki#35). Drop once a release carries it.
-suiteki = { git = "https://github.com/water-rs/suiteki", branch = "main" }
-
-# Every `waterui-*` crate in the graph must resolve to this one commit — a
-# registry `waterui-core` beside the facade's own path dependencies gives two
-# `View` traits in one graph.
+# Layer 2 framework crates and sibling split crates not yet published for 0.6.
 waterui = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-accessibility = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-animation = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-capture = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-color = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-interaction = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-resources = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-structural-transition = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-assets = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-assets-core = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-assets-macros = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-assets-planner = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-backend-core = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-controls = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-core = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-form = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-graphics = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-icon = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-internal = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-layout = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-locale = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-macros = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-navigation = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-preview-protocol = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-shape = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-signal = { git = "https://github.com/water-rs/waterui", branch = "main" }
 waterui-testing = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-text = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-url = { git = "https://github.com/water-rs/waterui", branch = "main" }
-waterui-watcher-set = { git = "https://github.com/water-rs/waterui", branch = "main" }
-
-# Extracted component crates follow their `main` branches, matching
-# water-rs/waterui's patch table. `waterui-barcode` itself is the local
-# crate, patched at the top of the table.
+hydrolysis = { git = "https://github.com/water-rs/waterui", branch = "main" }
+hydrolysis-m3 = { git = "https://github.com/water-rs/hydrolysis-m3", branch = "main" }
 waterui-svg = { git = "https://github.com/water-rs/svg", branch = "main" }
 
-# The mounted test graph's backend pair: `hydrolysis` lives in-tree at
-# `backends/hydrolysis`, so it resolves from the same framework commit as
-# every `waterui-*` crate; its Material 3 theme is still external and follows
-# its `main`, the source the framework's own patch table names.
-hydrolysis = { git = "https://github.com/water-rs/waterui", branch = "main" }
-hydrolysis-style = { git = "https://github.com/water-rs/waterui", branch = "main" }
-hydrolysis-m3 = { git = "https://github.com/water-rs/hydrolysis-m3", branch = "main" }
-
-# `cherenkov` is unpublished; like the framework's own table, this entry
-# resolves a registry `cherenkov = "0.0.0"` requirement to the in-tree
-# engine at the framework's commit. At the sources patched here no crate
-# in the graph declares one — `waterui-svg` and `hydrolysis-m3` dropped
-# theirs — and `cherenkov-cpu`, `cherenkov-gpu`, `cherenkov-record` and the
-# `filtrate` family enter solely through in-repo path dependencies of the
-# waterui source; nothing names the archived stand-alone cherenkov
-# repository.
-cherenkov = { git = "https://github.com/water-rs/waterui", branch = "main" }
-
-# Every waterkit crate in the workspace graph comes from waterkit's `main`,
-# matching water-rs/waterui's patch table; `Cargo.lock` records the exact commit.
-waterkit-build = { git = "https://github.com/water-rs/waterkit", branch = "main" }
-waterkit-clipboard = { git = "https://github.com/water-rs/waterkit", branch = "main" }
-waterkit-core = { git = "https://github.com/water-rs/waterkit", branch = "main" }
-waterkit-deeplink = { git = "https://github.com/water-rs/waterkit", branch = "main" }
-waterkit-dialog = { git = "https://github.com/water-rs/waterkit", branch = "main" }
-waterkit-fs = { git = "https://github.com/water-rs/waterkit", branch = "main" }
-waterkit-menu = { git = "https://github.com/water-rs/waterkit", branch = "main" }
-
-# The engine's shader build step follows shaderloom's `main`, as the framework's
-# own table does.
-shaderloom = { git = "https://github.com/water-rs/shaderloom", branch = "main" }
-
-wgpu-external-frame = { git = "https://github.com/water-rs/wgpu-external-frame", branch = "main" }
+# Redirect Layer 1 crates pulled transitively through git Layer 2 crates
+# (`waterui`, `waterui-testing`, `hydrolysis`) to the published crates.io
+# releases so the workspace graph has a single copy of each Layer 1 crate.
+[patch."https://github.com/water-rs/waterui"]
+apple-availability = "0.6.0"
+cherenkov = "0.1.0"
+cherenkov-cpu = "0.1.0"
+cherenkov-gpu = "0.1.0"
+cherenkov-record = "0.1.0"
+cherenkov-shader = "0.2.0"
+cherenkov-simd = "0.1.0"
+cherenkov-stroke = "0.2.0"
+cocoa-ui = "0.1.0"
+filtrate = "0.3.0"
+filtrate-core = "0.3.0"
+filtrate-derive = "0.2.0"
+hydrolysis-style = "0.6.0"
+waterui-accessibility = "0.6.0"
+waterui-animation = "0.6.0"
+waterui-apple-menu = "0.6.0"
+waterui-assets-core = "0.6.0"
+waterui-assets-macros = "0.6.0"
+waterui-assets-planner = "0.6.0"
+waterui-capture = "0.6.0"
+waterui-color = "0.6.0"
+waterui-contract = "0.6.0"
+waterui-controls = "0.6.0"
+waterui-core = "0.6.0"
+waterui-easing = "0.6.0"
+waterui-form = "0.6.0"
+waterui-frame-rate = "0.6.0"
+waterui-graphics = "0.6.0"
+waterui-interaction = "0.6.0"
+waterui-layout = "0.6.0"
+waterui-locale = "0.6.0"
+waterui-locale-parser = "0.6.0"
+waterui-macros = "0.6.0"
+waterui-meta = "0.6.0"
+waterui-navigation = "0.6.0"
+waterui-resources = "0.6.0"
+waterui-shape = "0.6.0"
+waterui-signal = "0.6.0"
+waterui-structural-transition = "0.6.0"
+waterui-text = "0.6.0"
+waterui-url = "0.6.0"
+waterui-watcher-set = "0.6.0"
